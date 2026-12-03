@@ -216,7 +216,7 @@ Serve them with a tool first. Keep the plugin for hosts that load skills by them
 - A test fails when a skill names a tool the server does not list.
 - Every step can be carried out with the tools there are. "Check for earlier refunds" with no tool that shows them is a step the agent will guess at or skip.
 
-A small server whose jobs are one or two calls each does not need skills. A paragraph in the instructions that says which tool to try first and what order the calls go in does the job; mark this item and the next n/a.
+A small server whose jobs are one call each does not need skills. A paragraph in the instructions that says which tool to try first and what order the calls go in does the job; mark this item and the next n/a.
 
 **What happened to us.** The steps lived in a plugin only Claude Code installs. A `get_skill` tool now returns the same text; with it, a fresh agent in a host with no plugin called `get_skill` as its first call, on a large and a small model. Most other servers we looked at do the same in their own way: a guide tool with topics, a skill catalog tool, or skills as resources.
 

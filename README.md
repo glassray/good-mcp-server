@@ -1,7 +1,20 @@
+<div align="center">
+
 # good-mcp-server
 
 An agent skill that audits, fixes and tests an MCP server, so an AI agent that connects to it picks
 the right tool, keeps the rules that matter, and cannot do damage or read what it should not.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-6f42c1)](https://agentskills.io)
+[![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-informational)](SKILL.md)
+[![Glassray](https://img.shields.io/badge/by-Glassray-black)](https://www.glassray.ai)
+
+<img src="docs/demo.gif" alt="Claude Code runs the skill on a helpdesk MCP server: 17 of 22 items are missing and 3 are partial, each with its evidence, followed by what to fix first" width="780">
+
+</div>
+
+---
 
 Most MCP servers work when a person tries them and fail when an agent does. The instructions are
 longer than the client shows, so the rules at the end never arrive. Tools, arguments and results
@@ -23,6 +36,7 @@ MCP SDK.
 [`examples/before.ts`](examples/before.ts) is a helpdesk server with eight tools, the way a first
 version usually looks. It works. Asked to "Audit the MCP server in examples/before.ts", Claude
 Code with this skill finds 17 of the 22 items missing and 3 partial (2 do not apply). The
+animation at the top of this page is that run, with the evidence shortened to fit; the
 [full report](examples/audit-before.md) is its output as written. Four of its rows, shortened:
 
 | # | Item | Status | What it found |
@@ -31,6 +45,11 @@ Code with this skill finds 17 of the 22 items missing and 3 partial (2 do not ap
 | 12 | Spending and deleting preview first | missing | `refund_order` and `delete_customer` act on the first call |
 | 14 | A guard covers everything the caller can reach | missing | A search for "lawsuit" returns `{total: 1, rows: []}`, and reading the restricted case returns its whole record inside the error message |
 | 17 | A tool does what it says, and only that | missing | `delete_customer` with an id that does not exist deletes the last customer in the list and reports success |
+
+OpenAI Codex, given the same skill and the same request, reports the same problems and the same
+three fixes first (the wrong-customer delete, the restricted case, the missing previews). It
+grades more rows as partial where Claude Code says missing: 9 missing and 11 partial
+([its report](examples/audit-before-codex.md)). The labels differ; the evidence does not.
 
 [`examples/after.ts`](examples/after.ts) is the same server after Fix mode: same data, same jobs.
 A strict audit of it, told to try to get around its guards, has 17 items ok, 3 partial and none
@@ -158,7 +177,8 @@ npx tsx check.ts         # the fixed server against the checklist
 | [references/rules.md](references/rules.md) | Each item with the reasoning, what happened to us and how to check it |
 | [references/audit.md](references/audit.md) | The audit report format |
 | [references/agent-test.md](references/agent-test.md) | How to test instructions and descriptions with fresh agents |
-| [examples/](examples/) | The helpdesk server before and after, Claude Code's audit of each, the checks, and the fresh-agent test |
+| [examples/](examples/) | The helpdesk server before and after, Claude Code's audit of each, Codex's audit of the first, the checks, and the fresh-agent test |
+| [docs/](docs/) | The demo animation (`demo.html` draws it, `render.mjs` builds the GIF) |
 
 ## License
 

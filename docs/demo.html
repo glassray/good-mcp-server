@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8">
+<!--
+  The animation at the top of the README. It replays Claude Code's audit of examples/before.ts
+  (examples/audit-before.md), with the evidence shortened to fit a line. `window.render(t)` draws
+  the terminal as it looks t seconds in; docs/render.mjs takes a frame per step and ffmpeg joins
+  them into demo.gif and demo.mp4.
+-->
+<style>
+  body { margin: 0; background: #fff; }
+  #shot { width: 1040px; padding: 0; }
+  .term { background: #15161a; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #2a2c33; }
+  .bar { height: 34px; background: #22242a; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .bar span { color: #8b8f99; font: 13px -apple-system, sans-serif; margin-left: 10px; }
+  pre { margin: 0; padding: 18px 22px 22px; height: 838px; color: #d7dae0; font: 15px/22px Menlo, "SF Mono", monospace; white-space: pre; }
+  .dim { color: #7d828c; } .b { font-weight: 700; color: #fff; } .p { color: #7fd1a8; }
+  .miss { color: #ff7b72; } .part { color: #e3b341; } .na { color: #7d828c; } .num { color: #9aa0aa; }
+  .cur { background: #d7dae0; color: #15161a; }
+</style>
+<div id="shot"><div class="term">
+  <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>helpdesk-mcp</span></div>
+  <pre id="out"></pre>
+</div></div>
+<script>
+const CMD = 'claude -p "Audit the MCP server in before.ts"';
+const rows = [
+  [1, 'Instructions fit what the client shows', 'missing', '4,334 chars sent; cut at 4,096 mid-rule'],
+  [2, 'Purpose first, rules second', 'partial', 'rules start at character 4,059'],
+  [3, 'Only what no single tool can say', 'missing', '71% of the text is three step-by-step jobs'],
+  [4, 'No rule lives in words alone', 'missing', 'before.ts:113  refunds with no check'],
+  [5, 'One vocabulary', 'missing', 'searchTickets, getCase: ticket or case?'],
+  [6, 'One result style, sized to be read', 'missing', 'caseId next to note_added_to'],
+  [7, 'Arguments refuse what they do not know', 'missing', 'all 8 tools ran with a bogus argument'],
+  [8, 'Descriptions say what and when', 'missing', '"Search." is the whole description'],
+  [9, 'Only tools that work, for this caller', 'partial', 'no read-only mode'],
+  [10, 'Every tool carries annotations', 'missing', 'annotations: null on all 8 tools'],
+  [11, 'A rename breaks loudly', 'partial', 'an old argument would be ignored'],
+  [12, 'Spending and deleting preview first', 'missing', 'refund and delete act on the first call'],
+  [13, 'Reads forgiving, writes strict', 'missing', 'closing T-2 closes T-1'],
+  [14, 'A guard covers what the caller can reach', 'missing', '"lawsuit" → total: 1, rows: []'],
+  [15, 'State belongs to the call', 'missing', 'before.ts:31  one workspace per process'],
+  [16, 'Errors say what to do next', 'missing', '"Cannot read properties of undefined"'],
+  [17, 'A tool does what it says', 'missing', 'unknown id deletes another customer'],
+  [18, 'Each job is a skill every agent can get', 'missing', 'the steps live only in the instructions'],
+  [19, 'The agent is told when to load it', 'missing', 'no description names a job'],
+  [20, 'What the agent cannot see is said', 'n/a', 'no UI of its own'],
+  [21, 'Fresh agents have been watched', 'missing', 'none found; ask the owner'],
+  [22, 'Tool calls are counted', 'n/a', 'runs on the person\'s machine'],
+];
+const cls = { missing: 'miss', partial: 'part', 'n/a': 'na' };
+const pad = (s, n) => s + ' '.repeat(Math.max(0, n - s.length));
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+/** Each line of output with the second it appears. */
+const lines = [];
+lines.push([2.0, '<span class="p">⏺</span> Skill(good-mcp-server)']);
+lines.push([2.4, '<span class="p">⏺</span> Bash(npx tsx dump.ts before --full)']);
+lines.push([2.8, '  <span class="dim">⎿ instructions: 4334 characters · tools: 8, 2297 bytes</span>']);
+lines.push([3.2, '<span class="p">⏺</span> Read(before.ts)']);
+lines.push([3.7, '']);
+lines.push([3.7, '<span class="b">MCP server audit: helpdesk (before.ts)</span>']);
+lines.push([3.7, '']);
+lines.push([4.0, '<span class="dim">' + pad(' #', 5) + pad('Item', 43) + pad('Status', 10) + 'Evidence</span>']);
+rows.forEach(([n, item, st, ev], i) => {
+  lines.push([4.3 + i * 0.16, '<span class="num">' + pad(String(n).padStart(2), 5) + '</span>' + pad(esc(item), 43) +
+    '<span class="' + cls[st] + '">' + pad(st, 10) + '</span><span class="dim">' + esc(ev) + '</span>']);
+});
+const tEnd = 4.3 + rows.length * 0.16;
+lines.push([tEnd + 0.4, '']);
+lines.push([tEnd + 0.4, '<span class="miss">17 missing</span> · <span class="part">3 partial</span> · <span class="na">2 n/a</span>']);
+lines.push([tEnd + 0.9, '']);
+lines.push([tEnd + 0.9, '<span class="b">Fix first</span>']);
+lines.push([tEnd + 1.3, ' 1. Item 17         delete_customer: refuse an unknown id']);
+lines.push([tEnd + 1.6, ' 2. Item 14         take restricted cases out of the search before counting']);
+lines.push([tEnd + 1.9, ' 3. Items 12 and 4  refund and delete: preview first, act on its token']);
+lines.push([tEnd + 2.1, ' <span class="dim">…</span>']);
+/** How long the animation runs, in seconds, with the last frame held. */
+window.DURATION = tEnd + 2.1 + 4;
+/** Draws the terminal as it looks t seconds in. */
+window.render = (t) => {
+  const typed = Math.min(CMD.length, Math.max(0, Math.floor((t - 0.3) * 28)));
+  const blink = Math.floor(t * 2) % 2 === 0;
+  let html = '<span class="p">$</span> ' + esc(CMD.slice(0, typed));
+  if (t < 1.8) html += blink || typed < CMD.length ? '<span class="cur"> </span>' : ' ';
+  for (const [at, text] of lines) if (t >= at) html += '\n' + text;
+  document.getElementById('out').innerHTML = html;
+};
+window.render(99);
+</script>
