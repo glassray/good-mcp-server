@@ -73,7 +73,7 @@ Rename in **one** place, where a result leaves for the caller, not in each tool.
 
 **What happened to us.** After the rename, an agent with an old tool list sent `deviation` to a tool that now took `issue`. The argument was ignored, and the tool created a comment that was linked to nothing. Unknown top-level arguments are now a validation error. Another tool created an experiment and then refused its round's arguments, leaving an empty experiment; it now validates first.
 
-**Check.** On a test build with sample data, call each write tool with a misspelled argument. It should fail, and nothing should have been written.
+**Check.** On a test build with sample data, call each write tool with an extra unknown argument next to its valid ones. It should fail, and nothing should have been written.
 
 ### 8. Descriptions say what and when, first
 
@@ -84,7 +84,7 @@ A description is read when the agent chooses a tool, often with dozens of others
 - A long reference that several tools share (a filter language, a date format) is written in full on **one** tool. The others name that tool. The same goes for schema: shared definitions copied into every tool's input schema can be most of the list's size.
 - Say what the call costs when it costs something: a model call, money, tens of seconds.
 
-**What happened to us.** The full reference for the trace filter was repeated on 11 tools. Keeping it on one and shortening one description from 2,588 to 518 characters took 52,474 bytes off the tool list. In the open-source server we tried the checklist on, about three quarters of the tool list was one block of schema definitions repeated on each of 24 tools.
+**What happened to us.** The full reference for the trace filter was repeated on 11 tools. Keeping it on one and shortening one description from 2,588 to 518 characters took 52,474 bytes off the tool list. In the open-source server we tried the checklist on, most of the tool list was one block of schema definitions repeated on every tool.
 
 ### 9. The list holds only tools that work, for this caller
 
