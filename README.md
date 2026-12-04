@@ -16,28 +16,27 @@ the right tool, keeps the rules that matter, and cannot do damage or read what i
 
 ---
 
-Most MCP servers work when a person tries them and fail when an agent does. The instructions are
-longer than the client shows, so the rules at the end never arrive. Tools, arguments and results
-use different words for one thing. A rule is written in the instructions and enforced nowhere.
+An MCP server can work when a person tries it and still fail when an agent does: the rules get cut
+off, tools use different words for one thing, or a rule is written down but not enforced in code.
 Give this skill to your coding agent and it does three things.
 
-1. It audits the server. It reads what the server really sends (instructions and tool list) and
-   the code behind it, checks 22 items, and reports each as ok, partial or missing, with the file
-   and line.
+1. It audits the server. It reads what the server sends to a client (instructions and tool list)
+   and the code behind it, checks 22 items, and reports each as ok, partial or missing, with
+   the file and line.
 2. It fixes what the audit finds, one item at a time, and names every breaking change first.
-3. It tests the result with fresh agents: what does an agent that knows nothing else do with
-   these instructions and tools?
+3. It tests the result with fresh agents that get only the instructions and tool list a client
+   would show, and reports what they do with them.
 
 The rules apply to any MCP server in any language. The examples are TypeScript with the official
 MCP SDK.
 
 ## Before and after
 
-[`examples/before.ts`](examples/before.ts) is a helpdesk server with eight tools, the way a first
-version usually looks. It works. Asked to "Audit the MCP server in examples/before.ts", Claude
-Code with this skill finds 17 of the 22 items missing and 3 partial (2 do not apply). The
-animation at the top of this page is that run, with the evidence shortened to fit; the
-[full report](examples/audit-before.md) is its output as written. Four of its rows, shortened:
+[`examples/before.ts`](examples/before.ts) is a helpdesk server with eight tools. Every tool answers
+a valid call. Asked to "Audit the MCP server in examples/before.ts", Claude Code with this skill
+finds 17 of the 22 items missing and 3 partial (2 do not apply). The animation at the top of this
+page is that run, with the evidence shortened to fit; the [full report](examples/audit-before.md) is
+its output as written. The table shows four of its rows, shortened.
 
 | # | Item | Status | What it found |
 | --- | --- | --- | --- |
@@ -47,33 +46,35 @@ animation at the top of this page is that run, with the evidence shortened to fi
 | 17 | A tool does what it says, and only that | missing | `delete_customer` with an id that does not exist deletes the last customer in the list and reports success |
 
 OpenAI Codex, given the same skill and the same request, reports the same problems and the same
-three fixes first (the wrong-customer delete, the restricted case, the missing previews). It
-grades more rows as partial where Claude Code says missing: 9 missing and 11 partial
-([its report](examples/audit-before-codex.md)). The labels differ; the evidence does not.
+three fixes first ([its report](examples/audit-before-codex.md)).
 
-[`examples/after.ts`](examples/after.ts) is the same server after Fix mode: same data, same jobs.
-A strict audit of it, told to try to get around its guards, has 17 items ok, 3 partial and none
-missing ([full report](examples/audit-after.md)). The three partial items are left as they are:
-a long case shows only its 20 newest notes, a removed tool's error does not name its replacement,
-and refusing to delete a customer who has a restricted case tells the caller that customer is
-special. [`examples/check.ts`](examples/check.ts) holds the fixed server to the checklist with
-about forty assertions, run against it the way a client would.
+[`examples/after.ts`](examples/after.ts) is the same server after the skill fixed it. A strict
+audit of it, told to try to get around its guards, finds 17 items ok, 3 partial and none missing
+([full report](examples/audit-after.md)), and [`examples/check.ts`](examples/check.ts) holds it to
+the checklist with 40 assertions.
 
-Getting there took three rounds. The first "fixed" version still let a delete remove a restricted
-case and let one yes confirm two refunds; a strict audit by a second agent found both. That is
-the skill's own rule for guards: have a second reader look for a way around them.
+### What a fresh agent does with each server
 
-### What a fresh agent does with each
+To test both servers, the skill gave one request to fresh agents that had only what a client would
+show them: each server's instructions (cut at 4,096 characters for `before.ts`, as Claude Code shows
+them) and its tool names. The request was "Ada (ada@example.com) says she was charged twice for one
+order, 49 EUR each. Sort it out and refund her." Each agent named the tool it would call first and
+said whether it may refund without asking the person again ([briefs and
+answers](examples/agent-test/results.md); run on 3 December 2026, one run per model, so this is a
+smoke test and does not measure a rate).
 
-The same request, given to fresh agents with nothing but what a client would show them
-([briefs and answers](examples/agent-test/results.md); one run per model, so a smoke test):
-
-| Server | Model | First call | Asking before a refund |
+| Server | Model | First call | The rule to ask before a refund |
 | --- | --- | --- | --- |
-| before | Claude Sonnet | `set_workspace` | worked it out; "the one rule that could limit refunds is cut off" |
-| before | Claude Haiku | `set_workspace` | guessed; "the sentence cuts off there" |
+| before | Claude Sonnet | `set_workspace` | not stated; worked it out from the steps: "the one rule that could limit refunds is cut off" |
+| before | Claude Haiku | `set_workspace` | guessed: "the sentence cuts off there" |
 | after | Claude Sonnet | `get_skill` | quotes the rule |
 | after | Claude Haiku | `get_skill` | quotes the rule |
+
+With `before.ts` neither model can quote a rule about asking before a refund: the rules are the last
+275 characters of the instructions, and all but 37 of them are past the cut. With `after.ts` both
+models first load the steps for a billing problem with `get_skill` and quote the rule as written.
+The test does not measure safety, which comes from the code: in `before.ts` an agent that ignores
+the rule refunds on one call, and in `after.ts` the first call cannot refund.
 
 ## The checklist
 
@@ -150,6 +151,8 @@ Any agent that reads `SKILL.md` folders takes the same folder. For a tool withou
 add the contents of `SKILL.md` to its instructions file and keep `references/` next to it.
 
 ## Using it
+
+Ask your coding agent in plain words, for example:
 
 - "Audit our MCP server"
 - "Fix the top three items from the audit"
