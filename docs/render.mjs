@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const { chromium } = await import(process.env.PLAYWRIGHT_PATH ?? "playwright");
+const { chromium } = await import("playwright");
 
 const docs = dirname(fileURLToPath(import.meta.url));
 const frames = mkdtempSync(join(tmpdir(), "demo-frames-"));
